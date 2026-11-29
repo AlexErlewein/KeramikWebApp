@@ -6,8 +6,10 @@ Kiosk web app for the pottery workshop, shown on an iPad 4 (iOS 10 Safari) as a 
 
 - **Waage**: live weight in grams from an MQTT scale, with a tare button
 - **Töpferscheiben**: 6 wheels, free/in use; lock a wheel with an RFID token, release it with the same token
-- **Ton buchen**: weigh clay before you start (charged), weigh leftovers afterwards (credited as negative)
-- Wheel times and clay bookings are stored in SQLite and later synced to the external web app (`integration.py`, stub)
+- **Ton kaufen**: put clay on the scale, wait until it's stable, tap your card → the weight is booked onto your
+  GroundControl Laufzettel (independent of the wheels). The scale has to be emptied before the next booking.
+- **Ton buchen** (per wheel): weigh clay before you start, weigh leftovers afterwards (local only for now)
+- Wheel times and wheel clay bookings are stored in SQLite only
 
 ## Run
 
@@ -36,12 +38,12 @@ Tests: `uv run pytest`
 src/keramik_app/
   main.py         FastAPI app, lifespan (DB init, scale task, sync loop)
   config.py       settings (env vars, prefix KERAMIK_)
-  models.py       Wheel, WheelSession, ClayBooking
+  models.py       Wheel, WheelSession, ClayBooking, ClayPurchase
   wheels.py       lock / release / clay booking logic
   scale.py        MQTT client + simulator, stability detection, tare
   events.py       WebSocket broadcaster
   api.py          REST + WebSocket (/api/ws)
-  integration.py  external web app sync (TODO)
+  integration.py  push clay purchases to GroundControl (+ retry loop)
   static/         frontend (plain ES5, no build step)
 ```
 
@@ -71,4 +73,17 @@ For testing, type any UID into the dialog's field and press Enter.
 
 ## GroundControl integration
 
-See the plan in `src/keramik_app/integration.py`.
+Clay purchases are saved locally first, then sent to GroundControl's service API
+(`POST /api/service/booking`, see GroundControl `docs/08-backend-api`). GroundControl resolves the card,
+finds or creates today's open Laufzettel and prices the clay from its catalog. If GroundControl can't be
+reached, the purchase is retried every 60 s; a unique `ref` per purchase prevents double bookings.
+
+Setup:
+
+1. GroundControl `config/config.json`: add a token to `"service_api_tokens": ["..."]`
+   (`python -c 'import secrets; print(secrets.token_urlsafe(32))'`) and restart.
+2. GroundControl Katalog: create the clay as a Variante with pricing model **pro Gramm**; note its id.
+3. Keramik `.env`: `KERAMIK_GROUNDCONTROL_URL`, `KERAMIK_GROUNDCONTROL_TOKEN`,
+   `KERAMIK_GROUNDCONTROL_CLAY_VARIANTE_ID`, and `KERAMIK_MQTT_RFID_TOPIC=<reader>/scan`.
+
+Unknown cards are rejected by GroundControl ("Karte unbekannt") and not booked.

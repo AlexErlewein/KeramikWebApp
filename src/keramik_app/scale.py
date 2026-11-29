@@ -37,6 +37,8 @@ class ScaleService:
         self.tare_offset: float = 0.0  # software tare (grams)
         self.connected = False
         self.last_update: float | None = None
+        # False after a clay purchase until the scale was emptied (net < clay_min_grams).
+        self.armed = True
         self._recent: deque[float] = deque(maxlen=settings.scale_stable_window)
         self._client: aiomqtt.Client | None = None
         self._task: asyncio.Task | None = None
@@ -60,12 +62,17 @@ class ScaleService:
             "gross": None if self.gross is None else round(self.gross, 1),
             "tare": round(self.tare_offset, 1),
             "stable": self.stable,
+            "armed": self.armed,
+            "min_g": self.settings.clay_min_grams,
         }
 
     async def _set_reading(self, grams: float) -> None:
         self.gross = grams
         self.last_update = time.time()
         self._recent.append(grams)
+        net = self.net
+        if not self.armed and net is not None and net < self.settings.clay_min_grams:
+            self.armed = True
         await broadcaster.broadcast(self.snapshot())
 
     async def _set_connected(self, value: bool) -> None:

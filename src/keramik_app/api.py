@@ -1,13 +1,16 @@
 """REST + WebSocket endpoints."""
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field, field_validator
 from sqlmodel import Session
 
-from . import wheels
+from . import integration, wheels
 from .db import engine, get_session
 from .events import broadcaster
-from .models import ClayBookingKind
+from .config import get_settings
+from .models import ClayBookingKind, ClayPurchase
 from .scale import ScaleService
 
 router = APIRouter(prefix="/api")
@@ -97,6 +100,49 @@ async def book_clay(wheel_id: int, body: ClayIn, scale: ScaleService = Depends(g
     except wheels.WheelError as exc:
         _raise(exc)
     return {"ok": True, "booking_id": b.id, "grams": b.grams}
+
+
+# --- Clay purchase (weigh, tap card -> GroundControl Laufzettel) ----------
+# Serialises the weight check + "disarm" so one weighing can't be booked twice.
+_purchase_lock = asyncio.Lock()
+
+
+@router.post("/clay/purchase")
+async def purchase_clay(body: RfidIn, scale: ScaleService = Depends(get_scale)):
+    """Book the clay currently on the scale onto the card holder's Laufzettel."""
+    min_g = get_settings().clay_min_grams
+    async with _purchase_lock:
+        if not scale.connected or scale.net is None:
+            raise HTTPException(503, "Waage nicht verbunden")
+        if not scale.armed:
+            raise HTTPException(409, "Schon gebucht – bitte erst die Waage leeren")
+        if scale.net < min_g:
+            raise HTTPException(409, "Kein Ton auf der Waage")
+        if not scale.stable:
+            raise HTTPException(409, "Gewicht noch nicht stabil")
+        with Session(engine) as db:
+            purchase = ClayPurchase(rfid=body.rfid, grams=round(scale.net, 1))
+            db.add(purchase)
+            db.commit()
+            db.refresh(purchase)
+        scale.armed = False
+    await broadcaster.broadcast(scale.snapshot())
+
+    result = await integration.push_purchase(purchase.id)
+    with Session(engine) as db:
+        purchase = db.get(ClayPurchase, purchase.id)
+    if result.status == "rejected":
+        scale.armed = True  # nothing was booked; let them retry with another card
+        await broadcaster.broadcast(scale.snapshot())
+        raise HTTPException(404, result.detail or "Karte unbekannt")
+    return {
+        "status": result.status,
+        "detail": result.detail,
+        "grams": purchase.grams,
+        "laufzettel_id": purchase.laufzettel_id,
+        "owner_name": purchase.owner_name,
+        "price": purchase.price,
+    }
 
 
 # --- Live updates ---------------------------------------------------------

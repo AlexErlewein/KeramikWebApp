@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from enum import StrEnum
+from uuid import uuid4
 
 from sqlalchemy import Index, text
 from sqlmodel import Field, SQLModel
@@ -62,3 +63,23 @@ class ClayBooking(SQLModel, table=True):
     grams: float
     created_at: datetime = Field(default_factory=utcnow)
     synced_at: datetime | None = None
+
+
+class ClayPurchase(SQLModel, table=True):
+    """Clay weighed on the scale and paid via the card holder's GroundControl Laufzettel.
+
+    Independent of wheel sessions. ``synced_at`` is set once GroundControl accepted it;
+    ``error`` is set when it was rejected for good (e.g. unknown card) and won't be retried.
+    """
+
+    id: int | None = Field(default=None, primary_key=True)
+    # Idempotency key sent to GroundControl as external_ref (unique across DB resets).
+    ref: str = Field(default_factory=lambda: f"keramik-clay-{uuid4().hex}", unique=True)
+    rfid: str = Field(index=True)
+    grams: float
+    created_at: datetime = Field(default_factory=utcnow)
+    synced_at: datetime | None = None
+    error: str | None = None
+    laufzettel_id: int | None = None
+    owner_name: str | None = None
+    price: float | None = None

@@ -46,9 +46,19 @@ class Settings(BaseSettings):
     scale_stable_window: int = 5
     scale_stable_tolerance_g: float = 2.0
 
-    # --- External web app (Abrechnung / Mitgliederverwaltung) -------------
-    external_api_url: str | None = None
-    external_api_token: str | None = None
+    # --- Clay purchases (weigh + tap card -> Laufzettel) ------------------
+    # Minimum net weight for a booking; the scale must drop below it again before
+    # the next booking (prevents double bookings from repeated taps).
+    clay_min_grams: float = 5.0
+
+    # --- MakerPi GroundControl (Laufzettel / billing) ---------------------
+    # e.g. http://192.168.4.2:8000 – unset: purchases are only stored locally.
+    groundcontrol_url: str | None = None
+    # Must be listed in GroundControl's "service_api_tokens".
+    groundcontrol_token: str | None = None
+    # Catalog MaterialVariante (pricing_model per_gram) used for clay.
+    groundcontrol_clay_variante_id: int | None = None
+    groundcontrol_source: str = "keramik"  # shown in the Laufzettel "nodes"
 
 
 @lru_cache

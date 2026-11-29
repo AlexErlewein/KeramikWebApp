@@ -13,7 +13,7 @@
   var state = {
     scale: { connected: false, net: null, stable: false },
     wheels: [],
-    modal: null // { mode: "lock"|"auth"|"session", wheel: {...}, rfid: "..." }
+    modal: null // { mode: "lock"|"auth"|"session"|"purchase"|"result", wheel: {...}, rfid: "..." }
   };
 
   function $(id) { return document.getElementById(id); }
@@ -66,10 +66,73 @@
     $("scale-tare").textContent = s.tare ? fmtGrams(s.tare) : "0";
     $("scale-gross").textContent = s.connected ? fmtGrams(s.gross) : "–";
     $("tare-btn").disabled = !s.connected;
-    if (state.modal && state.modal.mode === "session") {
+    if (state.modal && (state.modal.mode === "session" || state.modal.mode === "purchase")) {
       $("modal-weight-value").textContent = s.connected ? fmtGrams(s.net) : "----";
     }
+    renderClayHint();
   }
+
+  // ----------------------------------------------------------- clay purchase
+  // Weigh clay, tap card -> booked onto the member's GroundControl Laufzettel.
+  function clayState() {
+    var s = state.scale;
+    if (!s.connected || s.net === null || s.net === undefined) { return "offline"; }
+    if (s.armed === false) { return "booked"; }
+    if (s.net < (s.min_g || 5)) { return "empty"; }
+    return s.stable ? "ready" : "settling";
+  }
+
+  function renderClayHint() {
+    var el = $("clay-hint");
+    var texts = {
+      offline: ["Waage offline", ""],
+      booked: ["Gebucht ✓ – bitte Ton von der Waage nehmen", "wait"],
+      empty: ["Ton auflegen und Karte an den Reader halten", ""],
+      settling: ["Warte auf stabiles Gewicht …", "wait"],
+      ready: ["Jetzt Karte an den Reader halten", "ready"]
+    };
+    var t = texts[clayState()];
+    el.textContent = t[0];
+    el.className = "clay-hint" + (t[1] ? " " + t[1] : "");
+    $("clay-btn").disabled = clayState() !== "ready";
+  }
+
+  function fmtEuro(v) { return v === null || v === undefined ? "" : v.toFixed(2).replace(".", ",") + " €"; }
+
+  function purchaseClay(token) {
+    var inDialog = state.modal && state.modal.mode === "purchase";
+    api("POST", "/api/clay/purchase", { rfid: token }, function (err, res) {
+      if (err) {
+        if (inDialog && state.modal && state.modal.mode === "purchase") {
+          modalError(err); $("rfid-input").value = "";
+        } else { toast(err, true); }
+        return;
+      }
+      var lines = [fmtGrams(res.grams) + " g Ton"];
+      var title = "Ton gebucht";
+      if (res.status === "booked") {
+        lines.push("Laufzettel #" + res.laufzettel_id + (res.owner_name ? " · " + res.owner_name : ""));
+        if (res.price !== null) { lines.push(fmtEuro(res.price)); }
+      } else if (res.status === "queued") {
+        title = "Ton gespeichert";
+        lines.push("Wird an GroundControl übertragen, sobald es erreichbar ist" + (res.detail ? " (" + res.detail + ")" : ""));
+      } else {
+        title = "Ton gespeichert";
+        lines.push("Nur lokal gespeichert (GroundControl nicht eingerichtet)");
+      }
+      state.modal = { mode: "result" };
+      showModal(title, lines.join(" · "), { buttons: [cancelButton("OK")] });
+      clearTimeout(modalTimer);
+      modalTimer = setTimeout(closeModal, 6000);
+    });
+  }
+
+  $("clay-btn").addEventListener("click", function () {
+    state.modal = { mode: "purchase" };
+    showModal("Ton kaufen", "Halte deine Karte an den Reader, um das Gewicht auf deinen Laufzettel zu buchen.",
+      { rfid: true, weight: true, buttons: [cancelButton()] });
+    renderScale();
+  });
 
   $("tare-btn").addEventListener("click", function () {
     api("POST", "/api/scale/tare", null, function (err) {
@@ -194,8 +257,19 @@
 
   function onRfid(token) {
     var m = state.modal;
-    if (!m || !token || m.mode === "session") { return; }
+    if (!token) { return; }
+    // No dialog open (or just a purchase result): a tap buys the clay on the scale.
+    if (!m || m.mode === "result") {
+      var cs = clayState();
+      if (cs === "ready") { purchaseClay(token); }
+      else if (cs === "settling") { toast("Gewicht noch nicht stabil – bitte kurz warten", true); }
+      else if (cs === "booked") { toast("Schon gebucht – bitte erst die Waage leeren", true); }
+      else if (cs === "empty") { toast("Zum Ton kaufen erst Ton auf die Waage legen", true); }
+      return;
+    }
+    if (m.mode === "session") { return; }
     touchModal();
+    if (m.mode === "purchase") { purchaseClay(token); return; }
     var w = m.wheel;
     if (m.mode === "lock") {
       api("POST", "/api/wheels/" + w.id + "/lock", { rfid: token }, function (err) {

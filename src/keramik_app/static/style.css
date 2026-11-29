@@ -190,8 +190,23 @@ header {
     -webkit-justify-content: space-between; justify-content: space-between;
     color: var(--text-secondary);
     font-size: 0.85rem;
-    margin: 12px 4px auto;
+    margin: 12px 4px 0;
 }
+
+/* Clay purchase hint under the weight */
+.clay-hint {
+    margin: 16px 0 auto;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.35;
+    text-align: center;
+}
+.clay-hint.ready { color: var(--text-primary); background: rgba(53, 119, 48, 0.2); border-color: var(--success); font-weight: 600; }
+.clay-hint.wait  { color: var(--warning); }
 
 /* ── Buttons (GroundControl .btn) ────────────────────────────────────────── */
 .btn {

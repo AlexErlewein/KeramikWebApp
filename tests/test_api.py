@@ -1,29 +1,4 @@
-import os
-
-os.environ["KERAMIK_DATABASE_URL"] = "sqlite:///data/test.db"
-os.environ["KERAMIK_SCALE_SOURCE"] = "off"
-
-import pytest
-from fastapi.testclient import TestClient
-
-from keramik_app.db import engine
-from keramik_app.main import app
-from sqlmodel import SQLModel
-
-
-@pytest.fixture
-def client():
-    SQLModel.metadata.drop_all(engine)
-    with TestClient(app) as c:
-        yield c
-
-
-def set_weight(client, grams):
-    scale = client.app.state.scale
-    scale.connected = True
-    scale.gross = grams
-    scale._recent.clear()
-    scale._recent.extend([grams] * scale._recent.maxlen)
+from conftest import set_weight
 
 
 def test_six_wheels_free(client):

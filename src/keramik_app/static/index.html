@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/icon-152.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/icon-180.png">
   <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
   <div class="container">
@@ -44,6 +44,9 @@
           <span>Tara: <span id="scale-tare">0</span> g</span>
           <span>Brutto: <span id="scale-gross">–</span> g</span>
         </div>
+        <!-- Clay purchase: weigh, then tap the card -> booked onto the GroundControl Laufzettel -->
+        <div id="clay-hint" class="clay-hint">Ton auflegen und Karte an den Reader halten</div>
+        <button class="btn btn-secondary" id="clay-btn">Ton kaufen</button>
         <button class="btn btn-primary btn-xl" id="tare-btn">Tara</button>
       </section>
 
@@ -86,6 +89,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>
