@@ -1,0 +1,407 @@
+/* Keramik kiosk – look & feel shared with MakerPi GroundControl (static/css/style.css + kasse.css).
+   Target: iPad 4 / iOS 10 Safari (1024x768 CSS px). CSS variables are fine there;
+   flexbox `gap`, `inset` and CSS grid `gap` shorthand are NOT – use margins instead. */
+
+:root {
+    --bg-primary: #1e2127;
+    --bg-secondary: #2a2d35;
+    --bg-tertiary: #343842;
+    --border-color: #4a4d55;
+    --text-primary: #d7d9d3;
+    --text-secondary: #827f77;
+    --accent: #d04417;
+    --success: #357730;
+    --warning: #d29922;
+    --danger: #c0392b;
+}
+
+[data-theme="light"] {
+    --bg-primary: #d7d9d3;
+    --bg-secondary: #c8cac5;
+    --bg-tertiary: #b8bab5;
+    --border-color: #9a9c96;
+    --text-primary: #1e2127;
+    --text-secondary: #4a4d55;
+    --success: #2a5e25;
+    --warning: #b07a10;
+    --danger: #a93226;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.hidden { display: none !important; }
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.4;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+}
+
+button, input { font-family: inherit; }
+
+/* ── Page frame ──────────────────────────────────────────────────────────── */
+.container {
+    height: 100%;
+    padding: 0 20px 20px;
+    display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column;
+}
+
+header {
+    -webkit-flex: 0 0 auto; flex: 0 0 auto;
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: center; align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 20px;
+}
+
+.header-left, .header-actions {
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+}
+
+.site-logo {
+    height: 44px;
+    width: auto;
+    -webkit-filter: brightness(1.6); filter: brightness(1.6);
+    display: block;
+    margin-right: 20px;
+}
+
+.page-title { font-size: 1.5rem; font-weight: 600; }
+
+.clock {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-left: 16px;
+    min-width: 52px;
+    text-align: right;
+}
+
+/* Status pill (GroundControl .status) */
+.status {
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    padding: 6px 14px;
+    background: var(--bg-secondary);
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-left: 10px;
+}
+.status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    margin-right: 8px;
+    -webkit-animation: pulse 2s infinite; animation: pulse 2s infinite;
+}
+.status-dot.online  { background: var(--success); }
+.status-dot.offline { background: var(--danger); -webkit-animation: none; animation: none; }
+
+@-webkit-keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* ── Main layout: scale | wheels ─────────────────────────────────────────── */
+.kiosk {
+    -webkit-flex: 1 1 auto; flex: 1 1 auto;
+    display: -webkit-flex; display: flex;
+    min-height: 0;
+}
+
+/* GroundControl .section */
+.section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column;
+}
+.section h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+.section-header {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: center; align-items: center;
+    margin-bottom: 15px;
+}
+.section-header h2 { margin: 0; }
+
+.scale-section { -webkit-flex: 0 0 360px; flex: 0 0 360px; margin-right: 20px; }
+.wheels-section { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+
+/* ── Status badges (GroundControl .status-badge) ─────────────────────────── */
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.status-badge.online  { background: rgba(53, 119, 48, 0.2);  color: var(--success); }
+.status-badge.offline { background: rgba(192, 57, 43, 0.15); color: var(--danger); }
+.status-badge.unknown { background: rgba(210, 153, 34, 0.15); color: var(--warning); }
+
+/* ── Scale ───────────────────────────────────────────────────────────────── */
+.scale-display {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 30px 16px 24px;
+    text-align: center;
+    white-space: nowrap;
+}
+.scale-display .weight {
+    font-size: 5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum";
+}
+.scale-display .unit {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-left: 6px;
+}
+.scale-display.unstable .weight { color: var(--text-primary); opacity: 0.7; }
+.scale-display.offline .weight  { color: var(--text-secondary); }
+
+.scale-meta {
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin: 12px 4px auto;
+}
+
+/* ── Buttons (GroundControl .btn) ────────────────────────────────────────── */
+.btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-align: center;
+    color: #fff;
+    background: var(--bg-tertiary);
+    -webkit-appearance: none;
+    touch-action: manipulation;
+    -webkit-transition: opacity 0.15s; transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.75; }
+.btn[disabled] { opacity: 0.4; }
+.btn-primary { background: var(--accent); }
+.btn-success { background: var(--success); }
+.btn-danger  { background: var(--danger); }
+.btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+.btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+.btn-xl { padding: 26px; font-size: 1.6rem; border-radius: 12px; }
+
+/* ── Wheels ──────────────────────────────────────────────────────────────── */
+.wheel-grid {
+    -webkit-flex: 1 1 auto; flex: 1 1 auto;
+    display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column;
+    margin: -6px;
+}
+.wheel-row {
+    -webkit-flex: 1 1 0; flex: 1 1 0;
+    display: -webkit-flex; display: flex;
+}
+.wheel {
+    -webkit-flex: 1 1 0; flex: 1 1 0;
+    margin: 6px;
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--success);
+    display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column;
+    -webkit-justify-content: center; justify-content: center;
+    -webkit-align-items: center; align-items: center;
+    text-align: center;
+    touch-action: manipulation;
+}
+.wheel:active { opacity: 0.75; }
+.wheel.in-use { border-top-color: var(--danger); }
+.wheel-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.wheel-no {
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-primary);
+}
+.wheel .status-badge { font-size: 0.85rem; padding: 4px 14px; margin-top: 4px; color: #fff; }
+.wheel .status-badge.online  { background: var(--success); }
+.wheel .status-badge.offline { background: var(--danger); }
+.wheel-meta { font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px; min-height: 1.2em; }
+
+/* ── Modal (GroundControl .kasse-modal) ──────────────────────────────────── */
+.modal-overlay {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+    background: rgba(0, 0, 0, 0.7);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: -webkit-flex; display: flex;
+    -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center;
+}
+.modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 32px 30px 26px;
+    width: 520px;
+    max-width: 92%;
+    text-align: center;
+    -webkit-animation: modal-slide-in 0.3s ease; animation: modal-slide-in 0.3s ease;
+}
+@-webkit-keyframes modal-slide-in {
+    from { opacity: 0; -webkit-transform: translateY(20px) scale(0.95); }
+    to   { opacity: 1; -webkit-transform: none; }
+}
+@keyframes modal-slide-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to   { opacity: 1; transform: none; }
+}
+.modal h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 8px; }
+.modal p  { color: var(--text-secondary); font-size: 1rem; }
+
+.modal-weight {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-top: 18px;
+    padding: 14px;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+.modal-weight .unit { font-size: 1.3rem; color: var(--text-secondary); }
+
+/* Scan area with pulsing dots (GroundControl .kasse-scan-area) */
+.scan-area {
+    background: var(--bg-primary);
+    border-radius: 12px;
+    padding: 24px 20px 18px;
+    border: 2px dashed var(--border-color);
+    margin-top: 20px;
+}
+.scanning-animation { height: 30px; margin-bottom: 10px; }
+.scanning-animation .pulse {
+    display: inline-block;
+    width: 12px; height: 12px;
+    margin: 9px 4px;
+    background: var(--accent);
+    border-radius: 50%;
+    -webkit-animation: scan-pulse 1.4s infinite ease-in-out both;
+    animation: scan-pulse 1.4s infinite ease-in-out both;
+}
+.scanning-animation .pulse:nth-child(1) { -webkit-animation-delay: -0.32s; animation-delay: -0.32s; }
+.scanning-animation .pulse:nth-child(2) { -webkit-animation-delay: -0.16s; animation-delay: -0.16s; }
+@-webkit-keyframes scan-pulse {
+    0%, 80%, 100% { -webkit-transform: scale(0.6); opacity: 0.5; }
+    40% { -webkit-transform: scale(1); opacity: 1; }
+}
+@keyframes scan-pulse {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+}
+.scan-text { color: var(--text-secondary); font-weight: 500; }
+
+/* Manual / keyboard-reader UID input (GroundControl .filter-input) */
+#rfid-input {
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    text-align: center;
+    -webkit-text-security: disc;
+    -webkit-user-select: text; user-select: text;
+}
+#rfid-input:focus { outline: none; border-color: var(--accent); }
+
+.modal-actions { margin-top: 12px; }
+
+/* GroundControl .kasse-error */
+.modal-error {
+    background: rgba(192, 57, 43, 0.15);
+    color: var(--danger);
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--danger);
+    margin-top: 16px;
+    font-size: 0.95rem;
+}
+
+/* ── Toast / connection banner ───────────────────────────────────────────── */
+.toast {
+    position: fixed; left: 50%; bottom: 30px;
+    -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--success);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    z-index: 1100;
+}
+.toast.error { border-left-color: var(--danger); }
+
+.conn-banner {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: var(--danger); color: #fff;
+    text-align: center; padding: 6px; font-size: 0.9rem; font-weight: 600;
+    z-index: 1200;
+}
+
+/* ── Portrait: stack scale above wheels ──────────────────────────────────── */
+@media (orientation: portrait) {
+    .kiosk { -webkit-flex-direction: column; flex-direction: column; }
+    .scale-section { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin: 0 0 20px; }
+    .scale-meta { margin-bottom: 4px; }
+}

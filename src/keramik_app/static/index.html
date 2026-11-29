@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Keramik · H3cke</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1e2127">
+  <!-- iOS home-screen web app (iOS 10 has no service workers; these meta tags do the job) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Keramik">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" type="image/svg+xml" href="/static/img/H3ckeLogo.svg">
+  <!-- iOS needs PNG touch icons (SVG is ignored) -->
+  <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <img src="/static/img/H3ckeLogo.svg" class="site-logo" alt="H3cke MakerSpace">
+        <h1 class="page-title">Keramik</h1>
+      </div>
+      <div class="header-actions">
+        <div class="status"><span id="scale-dot" class="status-dot offline"></span><span id="scale-status">Waage offline</span></div>
+        <span id="clock" class="clock">--:--</span>
+      </div>
+    </header>
+
+    <main class="kiosk">
+      <!-- ================= Waage ================= -->
+      <section class="section scale-section">
+        <div class="section-header">
+          <h2>Waage</h2>
+          <span id="scale-stable" class="status-badge unknown">–</span>
+        </div>
+        <div id="scale-display" class="scale-display offline">
+          <span class="weight" id="weight">----</span><span class="unit">g</span>
+        </div>
+        <div class="scale-meta">
+          <span>Tara: <span id="scale-tare">0</span> g</span>
+          <span>Brutto: <span id="scale-gross">–</span> g</span>
+        </div>
+        <button class="btn btn-primary btn-xl" id="tare-btn">Tara</button>
+      </section>
+
+      <!-- ================= Töpferscheiben ================= -->
+      <section class="section wheels-section">
+        <div class="section-header">
+          <h2>Töpferscheiben</h2>
+          <span id="wheels-summary" class="status-badge online">–</span>
+        </div>
+        <div class="wheel-grid" id="wheel-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="conn-banner" class="conn-banner hidden">Verbindung zum Server verloren …</div>
+
+  <!-- ================= Dialog ================= -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3 id="modal-title"></h3>
+      <p id="modal-text"></p>
+      <div id="modal-weight" class="modal-weight hidden">
+        <span id="modal-weight-value">----</span> <span class="unit">g</span>
+      </div>
+      <div id="scan-area" class="scan-area hidden">
+        <div class="scanning-animation">
+          <span class="pulse"></span><span class="pulse"></span><span class="pulse"></span>
+        </div>
+        <div class="scan-text">Halte deine Mitgliederkarte an den Reader …</div>
+        <!-- Keyboard-emulating readers type into this field + Enter; also handy for testing -->
+        <form id="rfid-form" autocomplete="off">
+          <input id="rfid-input" type="text" placeholder="oder Karten-UID eingeben"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        </form>
+      </div>
+      <p id="modal-error" class="modal-error hidden"></p>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Keramik Werkstatt",
+  "short_name": "Keramik",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1e2127",
+  "theme_color": "#1e2127",
+  "icons": [
+    { "src": "/static/icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
