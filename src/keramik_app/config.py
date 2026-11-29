@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     mqtt_scale_topic: str = "keramik/scale/weight"
     # If the payload is JSON, the key holding the weight in grams.
     mqtt_scale_json_key: str = "weight"
+    # Multiplier to convert the payload to grams, e.g. 1000 if the scale reports kg (ESPHome).
+    mqtt_scale_factor: float = 1.0
     # If set, "tare" is published to this topic (hardware tare) instead of software tare.
     mqtt_scale_tare_topic: str | None = None
     # Optional: NFC reader publishing scans via MQTT, e.g. a GroundControl PicoW

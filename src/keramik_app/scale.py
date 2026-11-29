@@ -112,7 +112,7 @@ class ScaleService:
         if isinstance(value, dict):
             value = value.get(self.settings.mqtt_scale_json_key)
         try:
-            return float(value)
+            return float(value) * self.settings.mqtt_scale_factor
         except (TypeError, ValueError):
             return None
 

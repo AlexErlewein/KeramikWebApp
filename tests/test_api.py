@@ -73,3 +73,13 @@ def test_parse_uid():
     assert parse_uid(b'{"uid": "04aabb", "member_id": "1"}') == "04AABB"
     assert parse_uid(b"04aabb") == "04AABB"
     assert parse_uid(b'{"foo": 1}') is None
+
+
+def test_parse_scale_factor_kg():
+    from keramik_app.config import Settings
+    from keramik_app.scale import ScaleService
+
+    svc = ScaleService(Settings(mqtt_scale_factor=1000))
+    assert svc._parse(b"-0.003") == -3.0
+    assert svc._parse(b"0.512") == 512.0
+    assert svc._parse(b"nan-ish") is None
