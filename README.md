@@ -32,6 +32,38 @@ mosquitto_pub -t keramik/scale/weight -m '{"weight": 512.3}'   # or just: -m 512
 
 Tests: `uv run pytest`
 
+## Deployment / Update (Pi, like GroundControl)
+
+The app runs as a systemd service and can auto-deploy from GitHub, the same way as
+MakerPi GroundControl.
+
+### One-time setup (on the Pi)
+
+```bash
+cd /home/h3cke/Code/keramik-app
+uv sync
+sudo bash scripts/install-service.sh       # creates/enables keramik.service
+sudo bash scripts/install-autodeploy.sh    # 5-min timer, pulls origin/main
+```
+
+Prerequisite for auto-deploy: the Pi must be able to `git fetch` from GitHub without
+interactive credentials (SSH deploy key or HTTPS with credentials). Auto-deploy only
+acts on `main` and uses `git pull --ff-only`.
+
+### Useful commands
+
+```bash
+sudo systemctl status keramik
+sudo journalctl -u keramik -f
+sudo systemctl restart keramik
+
+# auto-deploy
+sudo journalctl -u keramik-autodeploy -f
+sudo systemctl start keramik-autodeploy.service   # trigger now
+systemctl status keramik-autodeploy.timer
+sudo systemctl disable --now keramik-autodeploy.timer
+```
+
 ## Layout
 
 ```
